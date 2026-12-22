@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.supabase/
+supabase/.temp/
+dictionary-input/
+.pnpm-store/
+.wrangler/
+
+.DS_Store

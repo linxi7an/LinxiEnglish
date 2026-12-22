@@ -1,0 +1,31 @@
+LinxiEnglish dictionary data
+
+The a.json to z.json files contain a filtered adaptation of English entries written by
+Chinese Wiktionary contributors, extracted by Kaikki / Wiktextract.
+Snapshot: November 1, 2026 Wikimedia dump, extracted November 2, 2026.
+Sources:
+https://zh.wiktionary.org/
+https://kaikki.org/zhwiktionary/%E8%8B%B1%E8%AA%9E/index.html
+
+https://kaikki.org/zhwiktionary/%E8%8B%B1%E8%AF%AD/index.html
+
+Data license: Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+See the original entry and page history at https://zh.wiktionary.org/wiki/{sourceWord}.
+Modifications: selected short glosses, normalized the lookup keys, abbreviated parts of
+speech, filtered out Simplified-only characters, and omitted other source fields.
+OpenCC STCharacters was used as a build-time filter (Apache-2.0).
+https://github.com/BYVoid/OpenCC
+
+WikDict English–Chinese fallback (wikdict/*.json)
+WikDict by Karl Bartel. Data by Wiktionary contributors, via DBnary.
+https://www.wikdict.com/page/download
+https://kaiko.getalp.org/about-dbnary/
+https://en.wiktionary.org/
+Source snapshot: WikDict SQLite en-zh, 2_2025-11.
+https://download.wikdict.com/dictionaries/sqlite/2_2025-11/
+Adapted under Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+Modifications: selected translated senses and short traditional glosses, normalized lookup
+keys, abbreviated parts of speech, and omitted source fields. Original entries and contributor
+history: https://en.wiktionary.org/wiki/{sourceWord}.
