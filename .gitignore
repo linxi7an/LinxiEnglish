@@ -9,3 +9,5 @@ dictionary-input/
 .wrangler/
 
 .DS_Store
+
+/pages-submission/
