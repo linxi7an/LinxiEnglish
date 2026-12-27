@@ -1,7 +1,7 @@
 import { normalize, type Word } from '../domain/library'
 import { starterDictionary } from './starterDictionary'
 
-export type Sense = { meaning: string; pos: string; kk?: string; sourceWord?: string; source?: 'wikdict' }
+export type Sense = { meaning: string; pos: string; sourceWord?: string; source?: 'wikdict' }
 type Index = Record<string, Sense[]>
 const shards = new Map<string, Promise<Index>>()
 
@@ -21,7 +21,7 @@ function loadShard(initial: string, directory = '') {
 }
 
 export function applySense(word: Word, sense: Sense): Word {
-  return { ...word, meaning: word.meaning || sense.meaning, pos: word.pos || sense.pos, kk: word.kk || sense.kk || '' }
+  return { ...word, meaning: word.meaning || sense.meaning, pos: word.pos || sense.pos }
 }
 
 function eligibleInitial(word: Word) {

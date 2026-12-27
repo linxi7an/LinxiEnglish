@@ -1,10 +1,12 @@
 import type { Word } from './library'
-const fields=['word','meaning','pos','kk'] as const
+const fields=['word','meaning','pos'] as const
+// Accept the old four-column format without requiring the retired phonetic field.
+const legacyHeader='word,meaning,pos,kk'
 export function parseWords(raw:string,forceCsv=false):Word[]{
  const text=raw.replace(/^\uFEFF/,'').trim()
  if(!text)throw new Error('請先輸入英文或選擇檔案。')
  if(text.length>2_000_000)throw new Error('單次匯入上限為 2 MB，請分批匯入。')
- let rows:string[][]=[]
+ let rows:string[][]=[], legacy=false
  if(forceCsv || /^"?word"?\s*,/i.test(text)){
    let row:string[]=[],cell='',quoted=false,closed=false
    for(let i=0;i<text.length;i++){
@@ -24,11 +26,12 @@ export function parseWords(raw:string,forceCsv=false):Word[]{
    if(quoted)throw new Error('CSV 引號尚未結束。')
    row.push(cell);rows.push(row)
    const h=rows.shift()?.map(v=>v.trim())
-   if(h?.join(',')!==fields.join(','))throw new Error('CSV 標題必須為 word,meaning,pos,kk。')
- }else rows=text.split(/\r\n|\r|\n/).map(v=>[v,'','',''])
+   legacy=h?.join(',')===legacyHeader
+   if(!legacy && h?.join(',')!==fields.join(','))throw new Error('CSV 標題必須為 word,meaning,pos。')
+ }else rows=text.split(/\r\n|\r|\n/).map(v=>[v,'',''])
  const result=rows.filter(r=>r.some(v=>v.trim())).map((r,i)=>{
-   if(r.length!==4||!r[0].trim()||r.some(v=>v.length>4000))throw new Error('第 '+(i+1)+' 筆資料缺少英文、欄數錯誤或欄位過長。')
-   return {id:crypto.randomUUID(),word:r[0].trim(),meaning:r[1].trim(),pos:r[2].trim(),kk:r[3].trim()}
+   if(r.length!==(legacy?4:3)||!r[0].trim()||r.some(v=>v.length>4000))throw new Error('第 '+(i+1)+' 筆資料缺少英文、欄數錯誤或欄位過長。')
+   return {id:crypto.randomUUID(),word:r[0].trim(),meaning:r[1].trim(),pos:r[2].trim(),kk:''}
  })
  if(!result.length || result.length>2000)throw new Error('請每批匯入 1–2,000 筆。')
  return result

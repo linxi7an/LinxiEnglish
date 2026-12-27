@@ -62,3 +62,13 @@ test('既有重複單字合併時保留關聯、標籤、統計與原始作答�
  assert.deepEqual(merged.stats,{r1:{right:2,wrong:1,streak:0,mistake:true}})
  assert.deepEqual(merged.history,db.history)
 })
+
+
+test('新版三欄 CSV 可匯入及匯出，舊版四欄 CSV 仍可匯入且忽略音標',()=>{
+ const fresh=parseWords('word,meaning,pos\nbook,書,n.')[0]
+ const old=parseWords('word,meaning,pos,kk\nbook,書,n.,[bʊk]')[0]
+ assert.equal(fresh.kk,'');assert.equal(old.kk,'')
+ assert.equal(exportCsv([{...fresh,kk:'[bʊk]'}]).split('\r\n')[0],'\uFEFFword,meaning,pos')
+ assert.equal(parseWords(exportCsv([fresh]))[0].word,'book')
+ assert.throws(()=>parseWords('word,meaning,pos\nbook,書'))
+})

@@ -5,11 +5,11 @@
 | 階段 | 狀態與證據 |
 |---|---|
 | 0．技術方案 | 已確認 React／Vite、Supabase Free、Cloudflare Pages、LinxiEnglish 文字 Logo 及選配後排。保持免費優先，發現額度限制時回報影響和替代方案。 |
-| 1．基礎 | 本機版、主題、導覽與 PostgreSQL migration 已建立。上一輪 PGlite 測試通過兩帳號 RLS、跨帳號關聯、匿名存取及交易衝突。實際 Google OAuth 待免費專案。 |
+| 1．基礎 | 本機版、主題、導覽與 PostgreSQL migration 已建立。Supabase Free 專案已建立並套用 migration，正式網站 Site URL 與回跳網址已設定。上一輪 PGlite 測試通過兩帳號 RLS、跨帳號關聯、匿名存取及交易衝突。 |
 | 2．單字庫 | 已有資料夾、單字集、標籤、選取及編輯。上一輪測試驗證共用單字及刪除資料夾時保留子項。 |
 | 3．字典與匯入匯出 | 批次預覽、CSV／TXT 與 AI 提示詞已建立，上一輪實測兩筆匯入。已接上 17,415 詞目同站字典與常用詞補充，確認可選詞義、保留匯入值及未知詞留白。KK 仍由使用者提供。 |
 | 4–6．學習與紀錄 | 各模式已可進入。上一輪實測拼字、評分、錯題與重載留存，並測試錯題連對、選項去重與盲打統計。已修正播放等待取消和即時同步清空範圍時的保護。待真機驗證語音和播放器操作。 |
-| 7–8．驗收與部署 | 上一輪本機建置成功、390px 版面已檢查，npm 官方稽核回報無已知漏洞。雲端尚未建立，真機播放及正式 OAuth／部署仍待驗收。 |
+| 7–8．驗收與部署 | GitHub Pages V1 已上線。Supabase 專案與私人資料庫已建立，Email／密碼登入介面已加入本機，Google 供應商仍待 OAuth 憑證設定。真機播放、登入與跨裝置同步仍待驗收。 |
 | 9．選配 | OCR 與分享後排。 |
 
 [本機驗收與資安](verification.md) · [免費雲端設定](cloud.md)
@@ -46,3 +46,45 @@
 ## 2026-11-29 從 VS Code 開啟外部瀏覽器
 
 - Python 主程式啟動後自動開啟系統預設瀏覽器。保留 `--no-browser` 選項及手動網址提示。已以模擬測試驗證預設啟動、停用和開啟失敗三種分支。
+
+## 2026-12-23 至 2026-12-24 V1.0 首次正式部署
+
+### 已完成
+
+- 建立 GitHub Repository `linxi7an/LinxiEnglish`。
+- 安裝 Node.js 和 npm，透過 npx 使用 pnpm。
+- 成功安裝專案依賴套件並完成本機建置。
+- 建立 `.github/workflows/deploy.yml`，設定 GitHub Actions 自動部署。
+- 成功發布至 GitHub Pages。
+- 在正式網站實測，成功匯入 82 筆單字。
+
+### 正式網站
+
+[LinxiEnglish 正式網站](https://linxi7an.github.io/LinxiEnglish/)
+
+### V1.1 開發中（尚未發布）
+
+- 移除介面中的 KK 音標功能，保留文字轉語音。
+- CSV 匯入及匯出統一採用 `word,meaning,pos` 三欄，仍可匯入舊版四欄 CSV。
+- 既有音標資料暫留在底層，以維持資料相容性。
+- 9 項自動化測試及本機建置皆已通過，完整介面驗收仍待進行。
+- 以上修改已存在本機，尚未 Commit 或 Push。
+
+### 2026-12-27 Supabase 雲端與雙登入基礎
+
+- 建立 Supabase Free 專案並套用 `supabase/migrations/0001_library.sql`，畫面確認 `Success. No rows returned.`。
+- 設定正式網站 Site URL 與 Redirect URL：`https://linxi7an.github.io/LinxiEnglish/`。
+- 建立本機 `.env.local`，只放 Project URL 與 Publishable key；檔案已由 `.gitignore` 排除，不會推上 GitHub。
+- 個人設定加入 Email／密碼註冊、登入、登出、確認信提示，並保留 Google 登入按鈕。
+- TypeScript、Vite build 與 9 項自動化測試皆通過；npm cache 權限問題改用專案內既有工具直接建置。
+- 尚未設定 Google OAuth Client，也尚未 Commit／Push 這批修改。
+
+### 未來開發方向
+
+- 根據實際使用體驗改善 UI／UX。
+- 建立官方單字庫。
+- 完善 Supabase 帳號登入及跨裝置同步。
+
+### 開發方式
+
+採用迭代開發。先完成功能修改及本機測試，再透過 Git Commit 和 Push 觸發自動部署。
