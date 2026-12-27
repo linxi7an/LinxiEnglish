@@ -19,6 +19,8 @@ export function LibraryView({db,scope,home,desktop,open,add,save,selected,select
  const [visible,show]=useState({word:true,meaning:true,pos:true})
  const current=scope.type==='folder'?db.folders.find(f=>f.id===scope.id):db.sets.find(s=>s.id===scope.id)
  const title=home?'我的單字庫':scope.type==='all'?'所有單字':scope.type==='mistakes'?'錯題本':current?.name??'找不到項目'
+ const sharedCurrent=shared.find(item=>location.hash==='#shared/'+item.id)
+ if(sharedCurrent) return <section><div className="titleline"><div><button className="back" onClick={()=>open('home')}>‹ 返回首頁</button><h1>{sharedCurrent.name}</h1><small>{sharedCurrent.visibility==='official'?'官方':'公開'}單字庫　{sharedCurrent.words.length} 個單字</small></div></div><div className="sectionhead"><h2>單字列表</h2><small>共享單字庫為唯讀內容</small></div>{sharedCurrent.words.map(word=><article className="wordrow" key={word.id}><div><strong>{word.word}</strong><small>{word.pos}</small><span>{word.meaning||'詞義待補'}</span></div><div className="actions end"><button className="icon" aria-label="英文發音" onClick={()=>{cancelSpeech();void act(()=>speak(word.word,'en-US'))}}><Volume2/></button></div></article>)}</section>
  const view=scopeWords(db,scope), q=normalize(query)
  const matches=(id:string,name:string)=>normalize(name).includes(q)&&(!tag||db.tags[id]?.includes(tag))
  const list=view.filter(w=>matches(w.id,w.word+' '+w.meaning+' '+w.pos))
