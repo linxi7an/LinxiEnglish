@@ -79,8 +79,12 @@ export function useLibrary() {
      if(pending.current){pending.current=false;void refresh()}
    }
  }
- async function publish(setId:string, visibility:'public'|'official'){
+ async function publish(setId:string, visibility:'private'|'public'|'official'){
    if(!account.current || !cloud)throw new Error('請先登入，才能發佈單字庫。')
+   if(visibility==='private'){
+     await removeShared(setId)
+     return
+   }
    const set=snapshot.current.sets.find(item=>item.id===setId)
    if(!set)throw new Error('找不到要發佈的單字集。')
    const words=set.words.map(id=>snapshot.current.words.find(word=>word.id===id)).filter(Boolean)
