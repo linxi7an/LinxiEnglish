@@ -79,6 +79,14 @@
 - TypeScript、Vite build 與 9 項自動化測試皆通過；npm cache 權限問題改用專案內既有工具直接建置。
 - 尚未設定 Google OAuth Client，也尚未 Commit／Push 這批修改。
 
+### 2026-12-27 共享單字庫權限第一階段
+
+- 新增 `supabase/migrations/0002_shared_libraries.sql`，建立共享單字庫、共享單字與管理員名單資料表。
+- 共享資料使用獨立 RLS：公開／官方可讀，公開由建立者更新，官方僅管理員可更新；不會混入私人 `save_library()` 寫入流程。
+- 前端加入「設定共享權限」入口，可將私人單字集發佈為公開或官方；官方帳號尚待加入管理員名單。
+- Supabase SQL Editor 已執行成功，並確認三張共享資料表存在。
+- 本機 TypeScript、Vite build 與 9 項自動化測試皆通過；程式修改尚待 Commit／Push。
+
 ### 未來開發方向
 
 - 根據實際使用體驗改善 UI／UX。

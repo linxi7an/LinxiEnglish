@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
-import { blankLibrary, applyCommand, type Library, type Command } from '../domain/library'
+import { blankLibrary, applyCommand, type Library, type Command, type SharedLibrary, type Word } from '../domain/library'
 import { cloud } from '../services/supabase'
 import { changes, unpack } from '../services/storage'
 const key='linxi.local.v1'
@@ -9,7 +9,7 @@ function local(): Library {
   return value ? JSON.parse(value) : blankLibrary()
 }
 export function useLibrary() {
- const [db,setDb]=useState(blankLibrary),[user,setUser]=useState<User|null>(null)
+ const [db,setDb]=useState(blankLibrary),[user,setUser]=useState<User|null>(null),[shared,setShared]=useState<SharedLibrary[]>([])
  const [ready,setReady]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false)
  const account=useRef<User|null>(null),epoch=useRef(0),active=useRef(false),pending=useRef(false)
  const version=useRef(0),snapshot=useRef(db),loaded=useRef(false)
@@ -25,6 +25,13 @@ export function useLibrary() {
        if(r.error)throw new Error('讀取雲端資料失敗，請檢查連線與資料庫初始化設定。')
        version.current=r.data.revision;data=unpack(r.data)
      }else data=local()
+     if(cloud){
+       const catalog=await cloud.rpc('read_shared_libraries')
+       if(!catalog.error && generation===epoch.current){
+         const parsed=(catalog.data??[]) as SharedLibrary[]
+         setShared(parsed.map(item=>({...item,words:(item.words??[]).map((word:Word)=>({...word,kk:word.kk??''}))})))
+       }
+     }
      if(generation===epoch.current){show(data);loaded.current=true;setReady(true);setError('')}
    }catch(e){if(generation===epoch.current)setError((e as Error).message)}
  }
@@ -68,5 +75,23 @@ export function useLibrary() {
      if(pending.current){pending.current=false;void refresh()}
    }
  }
- return {db,user,ready,busy,error,save,refresh}
+ async function publish(setId:string, visibility:'public'|'official'){
+   if(!account.current || !cloud)throw new Error('請先登入，才能發佈單字庫。')
+   const set=snapshot.current.sets.find(item=>item.id===setId)
+   if(!set)throw new Error('找不到要發佈的單字集。')
+   const words=set.words.map(id=>snapshot.current.words.find(word=>word.id===id)).filter(Boolean)
+   const result=await cloud.rpc('publish_shared_library',{library_id:set.id,library_name:set.name,library_visibility:visibility,library_words:words})
+   if(result.error){
+     if(result.error.message.includes('admin_required'))throw new Error('官方單字庫需要管理員權限；目前可以先發佈為公開。')
+     throw new Error('發佈單字庫失敗，請稍後再試。')
+   }
+   await refresh()
+ }
+ async function removeShared(id:string){
+   if(!account.current || !cloud)throw new Error('請先登入。')
+   const result=await cloud.rpc('delete_shared_library',{library_id:id})
+   if(result.error)throw new Error('目前沒有權限刪除這個共享單字庫。')
+   await refresh()
+ }
+ return {db,user,ready,busy,error,save,refresh,shared,publish,removeShared}
 }

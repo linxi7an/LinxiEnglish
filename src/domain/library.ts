@@ -1,4 +1,5 @@
 export type Word = { id: string; word: string; meaning: string; pos: string; kk: string }
+export type SharedLibrary = { id: string; name: string; visibility: 'public'|'official'; owner_id: string; words: Word[] }
 export type Folder = { id: string; name: string; parent: string | null }
 export type SetEntry = Folder & { words: string[] }
 export type Scope = { type: 'all' | 'folder' | 'set' | 'mistakes'; id?: string }
