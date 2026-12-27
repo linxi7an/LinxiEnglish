@@ -23,7 +23,7 @@ const authError=(error:unknown)=>{
  return message
 }
 export default function App(){
- const lib=useLibrary(),{db,user,ready,save,shared,publish,removeShared}=lib
+ const lib=useLibrary(),{db,user,ready,save,shared,isAdmin,publish,removeShared}=lib
  const [path,setPath]=useState(readPath),[drawer,menu]=useState(false),[importing,add]=useState(false),[message,report]=useState('')
  const [authMode,setAuthMode]=useState<AuthMode>('signin'),[authEmail,setAuthEmail]=useState(''),[authPassword,setAuthPassword]=useState(''),[authBusy,setAuthBusy]=useState(false),[authNotice,setAuthNotice]=useState('')
  const [desktop,setDesktop]=useState(()=>matchMedia('(min-width: 800px) and (any-pointer: fine)').matches)
@@ -54,7 +54,7 @@ export default function App(){
   finally{setAuthBusy(false)}
  }
  async function act(f:()=>Promise<unknown>){try{report('');await f()}catch(e){report((e as Error).message)}}
- Object.assign(globalThis,{__linxiShared:shared,__linxiPublish:publish,__linxiRemoveShared:removeShared})
+ Object.assign(globalThis,{__linxiShared:shared,__linxiPublish:publish,__linxiRemoveShared:removeShared,__linxiUser:user,__linxiAdmin:isAdmin})
  return <><header className="topbar"><div className="topinner"><button className="icon" onClick={()=>menu(true)} aria-label="開啟導覽選單" aria-haspopup="dialog" aria-expanded={drawer}><Menu/></button><button className="brand" onClick={()=>open('home')}><span className="brandicon"><LibraryBig/></span>LinxiEnglish</button><button className="account" onClick={()=>open('settings')}><UserRound/>{user?'雲端帳號':'本機單字庫'}</button></div></header>
  {drawer&&<Dialog className="nav-drawer" title="LinxiEnglish" onClose={()=>menu(false)}><nav className="menulist" aria-label="主要導覽">{paths.map((p,i)=>{const Icon=icons[i];return <button key={p} aria-current={page===p?'page':undefined} onClick={()=>open(p)}><Icon/>{labels[i]}</button>})}</nav></Dialog>}
  <main key={user?.id??'local'}>{lib.error&&<div role="alert" className="notice">{lib.error} <button onClick={()=>void lib.refresh()}>重試</button></div>}

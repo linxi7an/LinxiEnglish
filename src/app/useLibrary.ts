@@ -9,7 +9,7 @@ function local(): Library {
   return value ? JSON.parse(value) : blankLibrary()
 }
 export function useLibrary() {
- const [db,setDb]=useState(blankLibrary),[user,setUser]=useState<User|null>(null),[shared,setShared]=useState<SharedLibrary[]>([])
+ const [db,setDb]=useState(blankLibrary),[user,setUser]=useState<User|null>(null),[shared,setShared]=useState<SharedLibrary[]>([]),[isAdmin,setIsAdmin]=useState(false)
  const [ready,setReady]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false)
  const account=useRef<User|null>(null),epoch=useRef(0),active=useRef(false),pending=useRef(false)
  const version=useRef(0),snapshot=useRef(db),loaded=useRef(false)
@@ -31,6 +31,10 @@ export function useLibrary() {
          const parsed=(catalog.data??[]) as SharedLibrary[]
          setShared(parsed.map(item=>({...item,words:(item.words??[]).map((word:Word)=>({...word,kk:word.kk??''}))})))
        }
+       if(account.current){
+         const admin=await cloud.rpc('current_user_is_admin')
+         if(!admin.error && generation===epoch.current)setIsAdmin(admin.data===true)
+       }else setIsAdmin(false)
      }
      if(generation===epoch.current){show(data);loaded.current=true;setReady(true);setError('')}
    }catch(e){if(generation===epoch.current)setError((e as Error).message)}
@@ -93,5 +97,5 @@ export function useLibrary() {
    if(result.error)throw new Error('目前沒有權限刪除這個共享單字庫。')
    await refresh()
  }
- return {db,user,ready,busy,error,save,refresh,shared,publish,removeShared}
+ return {db,user,ready,busy,error,save,refresh,shared,isAdmin,publish,removeShared}
 }
